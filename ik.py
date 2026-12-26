@@ -57,6 +57,13 @@ class InverseKinematics(Node):
             [0.0, 0.0, -0.06]    # Mid-swing
         ])
 
+        # Slower walking
+        # self.ee_triangle_positions = np.array([
+        #     [0.02, 0.0, -0.12],  # Touchdown
+        #     [-0.02, 0.0, -0.12], # Liftoff
+        #     [0.0, 0.0, -0.06]    # Mid-swing
+        # ])
+
         center_to_rf_hip = np.array([0.07500, -0.08350, 0])
         self.ee_triangle_positions = self.ee_triangle_positions + center_to_rf_hip
         self.current_target = 0
