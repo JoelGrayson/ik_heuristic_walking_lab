@@ -73,7 +73,14 @@ class InverseKinematics(Node):
         ################################################################################################
         # TODO 5: Implement the interpolation function
         ################################################################################################
-        return
+        
+        # if 0 <= t < 1:
+        #     (1 - t) * self.ee_triangle_positions[0] + 
+        #     t
+        #     1-t
+
+        it = int(np.clip(t, 0, 2.99))
+        return (1 - (t - it))*self.ee_triangle_positions[it] + (t - it)*self.ee_triangle_positions[(it + 1) % 3]
 
     def ik_timer_callback(self):
         if self.joint_positions is not None:
@@ -85,6 +92,8 @@ class InverseKinematics(Node):
             ################################################################################################
             # TODO 6: Implement the time update
             ################################################################################################
+            self.t += self.ik_timer_period
+            self.t %= 3
 
             self.get_logger().info(f'Target EE: {target_ee}, Current EE: {current_ee}, Target Angles: {self.target_joint_positions}, Target Angles to EE: {fr_leg_fk(self.target_joint_positions)}, Current Angles: {self.joint_positions}')
 

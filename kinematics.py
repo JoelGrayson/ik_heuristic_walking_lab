@@ -24,28 +24,167 @@ class LegKinematics:
     ################################################################################################
 
     def rotation_x(self, angle):
-        raise NotImplementedError()
+        # rotation about the x-axis implemented for you
+        return np.array(
+            [
+                [1, 0, 0, 0],
+                [0, np.cos(angle), -np.sin(angle), 0],
+                [0, np.sin(angle), np.cos(angle), 0],
+                [0, 0, 0, 1],
+            ]
+        )
 
     def rotation_y(self, angle):
-        raise NotImplementedError()
+        return np.array([
+            [ np.cos(angle), 0, np.sin(angle), 0 ],
+            [ 0, 1, 0, 0 ],
+            [ -np.sin(angle), 0, np.cos(angle), 0 ],
+            [0,0,0,1]
+        ])
 
     def rotation_z(self, angle):
-        raise NotImplementedError()
+        return np.array([
+            [np.cos(angle), -np.sin(angle), 0,0],
+            [np.sin(angle), np.cos(angle), 0,0],
+            [0, 0, 1,0],
+            [0,0,0,1]
+        ])
 
     def translation(self, x, y, z):
-        raise NotImplementedError()
+        return np.array([
+            [1, 0, 0, x],
+            [0, 1, 0, y],
+            [0, 0, 1, z],
+            [0, 0, 0, 1],
+        ])
 
     def fk_front_left(self, theta1, theta2, theta3):
-        raise NotImplementedError()
+        rotation_x, rotation_y, rotation_z, translation = (
+            self.rotation_x,
+            self.rotation_y,
+            self.rotation_z,
+            self.translation,
+        )
+
+        ############# Motor conventions according to slides #########
+
+        # T_0_1 (base_link to leg_front_l_1)
+        T_0_1 = translation(0.07500, 0.04450, 0) @ rotation_x(1.57080) @ rotation_z(-theta1)
+
+        # T_1_2 (leg_front_l_1 to leg_front_l_2)
+        ## TODO: Implement the transformation matrix from leg_front_l_1 to leg_front_l_2
+        T_1_2 = translation(0, 0, -0.039) @ rotation_y(-np.pi/2) @ rotation_z(theta2)
+
+        # T_2_3 (leg_front_l_2 to leg_front_l_3)
+        ## TODO: Implement the transformation matrix from leg_front_l_2 to leg_front_l_3
+        T_2_3 = translation(0, -.0494, 0.0685) @ rotation_y(np.pi/2) @ rotation_z(-theta3)
+
+        # T_3_ee (leg_front_l_3 to end-effector)
+        T_3_ee = translation(0.06231, -0.06216, -0.018)
+
+        # TODO: Compute the final transformation. T_0_ee is the multiplication of the previous transformation matrices
+        T_0_ee = T_0_1 @ T_1_2 @ T_2_3 @ T_3_ee
+
+        # TODO: Extract the end-effector position. The end effector position is a 3x1 vector (not in homogenous coordinates)
+        homogenous_end_effector_position = T_0_ee @ np.array([0,0,0,1])
+        end_effector_position = homogenous_end_effector_position[0:3]
+        return end_effector_position
 
     def fk_front_right(self, theta1, theta2, theta3):
-        raise NotImplementedError()
+        rotation_x, rotation_y, rotation_z, translation = (
+            self.rotation_x,
+            self.rotation_y,
+            self.rotation_z,
+            self.translation,
+        )
+
+        ## TODO: Implement the forward kinematics of the front-right leg, following the same
+        ## structure as fk_front_left (T_0_1, T_1_2, T_2_3, T_3_ee, T_0_ee). See the hip origin table above.
+
+        # T_0_1 (base_link to leg_front_r_1)
+        T_0_1 = translation(0.075, -.0445, 0) @ rotation_x(np.pi/2) @ rotation_z(theta1)
+
+        # T_1_2 (leg_front_r_1 to leg_front_r_2)
+        T_1_2 = translation(0, 0, 0.039) @ rotation_y(-np.pi/2) @ rotation_z(theta2)
+
+        # T_2_3 (leg_front_r_2 to leg_front_r_3)
+        T_2_3 = translation(0, -.0494, .0685) @ rotation_y(np.pi/2) @ rotation_z(theta3)
+
+        # T_3_ee (leg_front_r_3 to end-effector)
+        T_3_ee = translation(0.06231,-0.06216,.018)
+
+        # Compute the final transformation
+        T_0_ee = T_0_1 @ T_1_2 @ T_2_3 @ T_3_ee
+
+        # Extract the end-effector position
+        homogenous_end_effector_position = T_0_ee @ np.array([0,0,0,1])
+        end_effector_position = homogenous_end_effector_position[0:3]
+        return end_effector_position
 
     def fk_back_left(self, theta1, theta2, theta3):
-        raise NotImplementedError()
+        rotation_x, rotation_y, rotation_z, translation = (
+            self.rotation_x,
+            self.rotation_y,
+            self.rotation_z,
+            self.translation,
+        )
+
+        
+        ############# Motor conventions according to slides #########
+
+        # T_0_1 (base_link to leg_front_l_1)
+        T_0_1 = translation(-0.07500, 0.04450, 0) @ rotation_x(1.57080) @ rotation_z(-theta1)
+
+        # T_1_2 (leg_front_l_1 to leg_front_l_2)
+        ## TODO: Implement the transformation matrix from leg_front_l_1 to leg_front_l_2
+        T_1_2 = translation(0, 0, -0.039) @ rotation_y(-np.pi/2) @ rotation_z(theta2)
+
+        # T_2_3 (leg_front_l_2 to leg_front_l_3)
+        ## TODO: Implement the transformation matrix from leg_front_l_2 to leg_front_l_3
+        T_2_3 = translation(0, -.0494, 0.0685) @ rotation_y(np.pi/2) @ rotation_z(-theta3)
+
+        # T_3_ee (leg_front_l_3 to end-effector)
+        T_3_ee = translation(0.06231, -0.06216, -0.018)
+
+        # TODO: Compute the final transformation. T_0_ee is the multiplication of the previous transformation matrices
+        T_0_ee = T_0_1 @ T_1_2 @ T_2_3 @ T_3_ee
+
+        # TODO: Extract the end-effector position. The end effector position is a 3x1 vector (not in homogenous coordinates)
+        homogenous_end_effector_position = T_0_ee @ np.array([0,0,0,1])
+        end_effector_position = homogenous_end_effector_position[0:3]
+        return end_effector_position
 
     def fk_back_right(self, theta1, theta2, theta3):
-        raise NotImplementedError()
+        rotation_x, rotation_y, rotation_z, translation = (
+            self.rotation_x,
+            self.rotation_y,
+            self.rotation_z,
+            self.translation,
+        )
+
+        ## TODO: Implement the forward kinematics of the front-right leg, following the same
+        ## structure as fk_front_left (T_0_1, T_1_2, T_2_3, T_3_ee, T_0_ee). See the hip origin table above.
+
+        # T_0_1 (base_link to leg_front_r_1)
+        T_0_1 = translation(-0.075, -.0445, 0) @ rotation_x(np.pi/2) @ rotation_z(theta1)
+
+        # T_1_2 (leg_front_r_1 to leg_front_r_2)
+        T_1_2 = translation(0, 0, 0.039) @ rotation_y(-np.pi/2) @ rotation_z(theta2)
+
+        # T_2_3 (leg_front_r_2 to leg_front_r_3)
+        T_2_3 = translation(0, -.0494, .0685) @ rotation_y(np.pi/2) @ rotation_z(theta3)
+
+        # T_3_ee (leg_front_r_3 to end-effector)
+        T_3_ee = translation(0.06231,-0.06216,.018)
+
+        # Compute the final transformation
+        T_0_ee = T_0_1 @ T_1_2 @ T_2_3 @ T_3_ee
+
+        # Extract the end-effector position
+        homogenous_end_effector_position = T_0_ee @ np.array([0,0,0,1])
+        end_effector_position = homogenous_end_effector_position[0:3]
+        return end_effector_position
+
 
 
 _legs = LegKinematics()
@@ -72,7 +211,7 @@ LEG_FK = [fr_leg_fk, fl_leg_fk, br_leg_fk, bl_leg_fk]
 
 
 def inverse_kinematics(leg_fk, target_ee, initial_guess=(0, 0, 0),
-                       learning_rate=None, max_iterations=None, tolerance=None):
+                       learning_rate=10, max_iterations=1000, tolerance=0.003):
     """Joint angles that put leg_fk's foot at target_ee, found by gradient descent.
 
     leg_fk is one of the FK functions above, so the same solver works for every leg.
@@ -85,24 +224,39 @@ def inverse_kinematics(leg_fk, target_ee, initial_guess=(0, 0, 0),
     def cost_function(theta):
         # Compute the cost function and the L1 error vector
         # return the cost (a scalar) and l1 (a vector of size 3)
-        ################################################################################################
-        # TODO 2: Implement the cost function using leg_fk
-        ################################################################################################
-        return None, None
+
+        # Current position
+        curr_ee_pos = leg_fk(theta)
+        diff_arr = curr_ee_pos - target_ee
+        l1_norm = np.sum(np.abs(diff_arr))
+        l2_norm = np.sum(diff_arr ** 2)
+        return l2_norm, diff_arr
 
     def gradient(theta, epsilon=1e-3):
         # Compute the gradient of the cost function using finite differences
-        ################################################################################################
-        # TODO 3: Implement the gradient computation
-        ################################################################################################
-        return
+        def f(q): # ||C(q)||^2
+            return cost_function(q)[0]
+        
+        denom = 2 * epsilon
+        grad1 = ( f(theta + np.array([epsilon, 0, 0])) - f(theta - np.array([epsilon, 0, 0])) ) / denom
+        grad2 = ( f(theta + np.array([0, epsilon, 0])) - f(theta - np.array([0, epsilon, 0])) ) / denom
+        grad3 = ( f(theta + np.array([0, 0, epsilon])) - f(theta - np.array([0, 0, epsilon])) ) / denom
+        
+        return np.array([grad1, grad2, grad3])
 
     theta = np.array(initial_guess).astype(np.float64)
 
     cost_l = []
     for _ in range(max_iterations):
         grad = gradient(theta)
-
+        theta -= learning_rate * grad
+        l2_norm = np.sqrt(cost_function(theta)[0]) #err
+        # if l2_norm <= tolerance:
+        if np.mean(np.abs(cost_function(theta)[1])) <= tolerance:
+            # Converged
+            print(f"Converged to {cost_function(theta)[0] * 1000} mm with tolerance", tolerance)
+            break
+        
         # Update the theta (parameters) using the gradient and the learning rate
         ################################################################################################
         # TODO 4: Implement the gradient update. Use the cost function you implemented, and use tolerance
