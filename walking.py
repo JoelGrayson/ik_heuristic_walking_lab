@@ -156,19 +156,17 @@ class InverseKinematics(Node):
         # six keyframes instead of three.
         ################################################################################################
 
+        # Scale t from 0 to 5
+        t *= 6
+        t %= 6
 
-        t *= 6 #scale t from 0 to 5
-        
-        if leg_index == 0 or leg_index == 3: #front right/back left
-            t -= 3
-
-        t %= 6 #maps to 0->6 if negative
         decimal = t % 1
         t = int(t) #0 to 5
+        v = self.ee_triangle_positions[leg_index] #vector of points
         
-        if t == 0:
-            self.
-            return (1 - decimal) *  
+        a = v[t]
+        b = v[(t + 1) % 6] #wraps around so 5 paired with 0
+        return (1 - decimal) * a + decimal * b
         
 
     def cache_target_joint_positions(self):
