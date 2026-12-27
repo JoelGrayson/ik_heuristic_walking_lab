@@ -138,16 +138,26 @@ class InverseKinematics(Node):
         ]) + lb_ee_offset
 
         ## walking - rotates fl, br, fr, bl. 3 on ground at a time.
-        # 1 to raise/put back down
-        # 4 for standing still
+        # 3 to raise/put back down
+        # 3*3 for standing still
         walking_liftoff_position = np.array([-0.05, 0.0, -0.14])
         walking_mid_swing_position = np.array([0.0, 0.0, -0.05])
         walking_touch_down_position = np.array([0.05, 0.0, -0.14])
-        walking_stand_position_1 = np.array([0.025, 0.0, -0.14])
-        walking_stand_position_2 = np.array([0.0, 0.0, -0.14])
-        walking_stand_position_3 = np.array([-0.025, 0.0, -0.14])
+        walking_stand_position_1 = np.array([0.04, 0.0, -0.14])
+        walking_stand_position_2 = np.array([0.03, 0.0, -0.14])
+        walking_stand_position_3 = np.array([0.02, 0.0, -0.14])
+        walking_stand_position_4 = np.array([0.01, 0.0, -0.14])
+        walking_stand_position_5 = np.array([0.00, 0.0, -0.14])
+        walking_stand_position_6 = np.array([-0.01, 0.0, -0.14])
+        walking_stand_position_7 = np.array([-0.02, 0.0, -0.14])
+        walking_stand_position_8 = np.array([-0.03, 0.0, -0.14])
+        walking_stand_position_9 = np.array([-0.04, 0.0, -0.14])
 
-        lf_ee_offset = np.array([0.06, 0.09, 0])
+        rf_ee_offset = np.array([ 0.075, -0.09, 0])
+        lf_ee_offset = np.array([ 0.075,  0.09, 0])
+        rb_ee_offset = np.array([-0.075, -0.09, 0])
+        lb_ee_offset = np.array([-0.075,  0.09, 0])
+
         lf_ee_triangle_positions = np.array([
             walking_liftoff_position,
             walking_mid_swing_position,
@@ -155,33 +165,54 @@ class InverseKinematics(Node):
             walking_stand_position_1,
             walking_stand_position_2,
             walking_stand_position_3,
+            walking_stand_position_4,
+            walking_stand_position_5,
+            walking_stand_position_6,
+            walking_stand_position_7,
+            walking_stand_position_8,
+            walking_stand_position_9,
         ]) + lf_ee_offset
 
-        rb_ee_offset = np.array([-0.11, -0.09, 0])
         rb_ee_triangle_positions = np.array([
-            walking_stand_position_3,
+            walking_stand_position_7,
+            walking_stand_position_8,
+            walking_stand_position_9,
             walking_liftoff_position,
             walking_mid_swing_position,
             walking_touch_down_position,
             walking_stand_position_1,
             walking_stand_position_2,
+            walking_stand_position_3,
+            walking_stand_position_4,
+            walking_stand_position_5,
+            walking_stand_position_6,
         ]) + rb_ee_offset
 
-        rf_ee_offset = np.array([0.06, -0.09, 0])
         rf_ee_triangle_positions = np.array([
-            walking_stand_position_2,
-            walking_stand_position_3,
+            walking_stand_position_4,
+            walking_stand_position_5,
+            walking_stand_position_6,
+            walking_stand_position_7,
+            walking_stand_position_8,
+            walking_stand_position_9,
             walking_liftoff_position,
             walking_mid_swing_position,
             walking_touch_down_position,
             walking_stand_position_1,
+            walking_stand_position_2,
+            walking_stand_position_3,
         ]) + rf_ee_offset
 
-        lb_ee_offset = np.array([-0.11, 0.09, 0])
         lb_ee_triangle_positions = np.array([
             walking_stand_position_1,
             walking_stand_position_2,
             walking_stand_position_3,
+            walking_stand_position_4,
+            walking_stand_position_5,
+            walking_stand_position_6,
+            walking_stand_position_7,
+            walking_stand_position_8,
+            walking_stand_position_9,
             walking_liftoff_position,
             walking_mid_swing_position,
             walking_touch_down_position,
@@ -224,16 +255,17 @@ class InverseKinematics(Node):
         # six keyframes instead of three.
         ################################################################################################
 
-        # Scale t from 0 to 5
-        t *= 6
-        t %= 6
+        # Scale t from 0 to num_positions - 1
+        num_positions = len(self.ee_triangle_positions[0])
+        t *= num_positions
+        t %= num_positions
 
         decimal = t % 1
-        t = int(t) #0 to 5
+        t = int(t) #0 to num_positions - 1
         v = self.ee_triangle_positions[leg_index] #vector of points
         
         a = v[t]
-        b = v[(t + 1) % 6] #wraps around so 5 paired with 0
+        b = v[(t + 1) % num_positions] #wraps around so num_positions paired with 0
         return (1 - decimal) * a + decimal * b
         
 
