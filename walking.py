@@ -58,12 +58,12 @@ class InverseKinematics(Node):
 
         # Keyframes of a single leg's cycle, in the leg's own frame. The per-leg
         # offsets below place them under the correct hip.
+        liftoff_position = np.array([-0.05, 0.0, -0.14])
+        mid_swing_position = np.array([0.0, 0.0, -0.05])
         touch_down_position = np.array([0.05, 0.0, -0.14])
         stand_position_1 = np.array([0.025, 0.0, -0.14])
         stand_position_2 = np.array([0.0, 0.0, -0.14])
         stand_position_3 = np.array([-0.025, 0.0, -0.14])
-        liftoff_position = np.array([-0.05, 0.0, -0.14])
-        mid_swing_position = np.array([0.0, 0.0, -0.05])
 
         ## trotting
         # TODO 7: Implement each leg's trajectory in the trotting gait.
@@ -72,6 +72,12 @@ class InverseKinematics(Node):
             ################################################################################################
             # TODO 7: Implement the trotting gait
             ################################################################################################
+            liftoff_position,
+            mid_swing_position,
+            touch_down_position,
+            stand_position_1,
+            stand_position_2,
+            stand_position_3
         ]) + rf_ee_offset
 
         lf_ee_offset = np.array([0.06, 0.09, 0])
@@ -79,6 +85,12 @@ class InverseKinematics(Node):
             ################################################################################################
             # TODO 7: Implement the trotting gait
             ################################################################################################
+            stand_position_1,
+            stand_position_2,
+            stand_position_3,
+            liftoff_position,
+            mid_swing_position,
+            touch_down_position
         ]) + lf_ee_offset
 
         rb_ee_offset = np.array([-0.11, -0.09, 0])
@@ -86,6 +98,12 @@ class InverseKinematics(Node):
             ################################################################################################
             # TODO 7: Implement the trotting gait
             ################################################################################################
+            stand_position_1,
+            stand_position_2,
+            stand_position_3,
+            liftoff_position,
+            mid_swing_position,
+            touch_down_position
         ]) + rb_ee_offset
 
         lb_ee_offset = np.array([-0.11, 0.09, 0])
@@ -93,6 +111,12 @@ class InverseKinematics(Node):
             ################################################################################################
             # TODO 7: Implement the trotting gait
             ################################################################################################
+            liftoff_position,
+            mid_swing_position,
+            touch_down_position,
+            stand_position_1,
+            stand_position_2,
+            stand_position_3
         ]) + lb_ee_offset
 
         self.ee_triangle_positions = [rf_ee_triangle_positions, lf_ee_triangle_positions, rb_ee_triangle_positions, lb_ee_triangle_positions]
@@ -132,7 +156,20 @@ class InverseKinematics(Node):
         # six keyframes instead of three.
         ################################################################################################
 
-        return
+
+        t *= 6 #scale t from 0 to 5
+        
+        if leg_index == 0 or leg_index == 3: #front right/back left
+            t -= 3
+
+        t %= 6 #maps to 0->6 if negative
+        decimal = t % 1
+        t = int(t) #0 to 5
+        
+        if t == 0:
+            self.
+            return (1 - decimal) *  
+        
 
     def cache_target_joint_positions(self):
         # Calculate and store the target joint positions for a cycle and all 4 legs
