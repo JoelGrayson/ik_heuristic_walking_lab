@@ -58,12 +58,30 @@ class InverseKinematics(Node):
 
         # Keyframes of a single leg's cycle, in the leg's own frame. The per-leg
         # offsets below place them under the correct hip.
+        # # Default
         liftoff_position = np.array([-0.05, 0.0, -0.14])
         mid_swing_position = np.array([0.0, 0.0, -0.05])
         touch_down_position = np.array([0.05, 0.0, -0.14])
         stand_position_1 = np.array([0.025, 0.0, -0.14])
         stand_position_2 = np.array([0.0, 0.0, -0.14])
         stand_position_3 = np.array([-0.025, 0.0, -0.14])
+
+        # # Fast - doesn't work
+        # liftoff_position = np.array([-0.08, 0.0, -0.14])
+        # mid_swing_position = np.array([0.0, 0.0, -0.05])
+        # touch_down_position = np.array([0.08, 0.0, -0.14])
+        # stand_position_1 = np.array([0.04, 0.0, -0.14])
+        # stand_position_2 = np.array([0.0, 0.0, -0.14])
+        # stand_position_3 = np.array([-0.08, 0.0, -0.14])
+
+        # Slow
+        # liftoff_position = np.array([-0.02, 0.0, -0.14])
+        # mid_swing_position = np.array([0.0, 0.0, -0.05])
+        # touch_down_position = np.array([0.02, 0.0, -0.14])
+        # stand_position_1 = np.array([0.01, 0.0, -0.14])
+        # stand_position_2 = np.array([0.0, 0.0, -0.14])
+        # stand_position_3 = np.array([-0.01, 0.0, -0.14])
+
 
         ## trotting
         # TODO 7: Implement each leg's trajectory in the trotting gait.
@@ -117,6 +135,56 @@ class InverseKinematics(Node):
             stand_position_1,
             stand_position_2,
             stand_position_3
+        ]) + lb_ee_offset
+
+        ## walking - rotates fl, br, fr, bl. 3 on ground at a time.
+        # 1 to raise/put back down
+        # 4 for standing still
+        walking_liftoff_position = np.array([-0.05, 0.0, -0.14])
+        walking_mid_swing_position = np.array([0.0, 0.0, -0.05])
+        walking_touch_down_position = np.array([0.05, 0.0, -0.14])
+        walking_stand_position_1 = np.array([0.025, 0.0, -0.14])
+        walking_stand_position_2 = np.array([0.0, 0.0, -0.14])
+        walking_stand_position_3 = np.array([-0.025, 0.0, -0.14])
+
+        lf_ee_offset = np.array([0.06, 0.09, 0])
+        lf_ee_triangle_positions = np.array([
+            walking_liftoff_position,
+            walking_mid_swing_position,
+            walking_touch_down_position,
+            walking_stand_position_1,
+            walking_stand_position_2,
+            walking_stand_position_3,
+        ]) + lf_ee_offset
+
+        rb_ee_offset = np.array([-0.11, -0.09, 0])
+        rb_ee_triangle_positions = np.array([
+            walking_stand_position_3,
+            walking_liftoff_position,
+            walking_mid_swing_position,
+            walking_touch_down_position,
+            walking_stand_position_1,
+            walking_stand_position_2,
+        ]) + rb_ee_offset
+
+        rf_ee_offset = np.array([0.06, -0.09, 0])
+        rf_ee_triangle_positions = np.array([
+            walking_stand_position_2,
+            walking_stand_position_3,
+            walking_liftoff_position,
+            walking_mid_swing_position,
+            walking_touch_down_position,
+            walking_stand_position_1,
+        ]) + rf_ee_offset
+
+        lb_ee_offset = np.array([-0.11, 0.09, 0])
+        lb_ee_triangle_positions = np.array([
+            walking_stand_position_1,
+            walking_stand_position_2,
+            walking_stand_position_3,
+            walking_liftoff_position,
+            walking_mid_swing_position,
+            walking_touch_down_position,
         ]) + lb_ee_offset
 
         self.ee_triangle_positions = [rf_ee_triangle_positions, lf_ee_triangle_positions, rb_ee_triangle_positions, lb_ee_triangle_positions]
