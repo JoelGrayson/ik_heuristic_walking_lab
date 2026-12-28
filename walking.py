@@ -17,6 +17,8 @@ seconds. Once your gait is working you can save and reuse it:
 Rebuild the cache (plain run, or --save-cache) any time you change the keyframes.
 """
 
+WALK_BACKWARDS = False
+
 import argparse
 import os
 
@@ -314,9 +316,16 @@ class InverseKinematics(Node):
     def get_target_joint_positions(self):
         target_joint_positions = self.target_joint_positions_cache[self.counter]
         target_ee = self.target_ee_cache[self.counter]
-        self.counter += 1
-        if self.counter >= self.target_joint_positions_cache.shape[0]:
-            self.counter = 0
+        
+        if WALK_BACKWARDS:
+            self.counter -= 1
+            if self.counter <= 0:
+                self.counter = self.target_joint_positions_cache.shape[0] - 1
+        else:
+            self.counter += 1
+            if self.counter >= self.target_joint_positions_cache.shape[0]:
+                self.counter = 0
+
         return target_ee, target_joint_positions
 
     def ik_timer_callback(self):
